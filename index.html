@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#103d37" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>A Christmas trip for two</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      padding: 20px 12px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse, #246051, #092f2c);
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+      color: #163f38;
+      text-align: center;
+    }
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle, #fff6 1px, transparent 2px) 0 0/81px 93px,
+        radial-gradient(circle, #fff3 1px, transparent 2px) 23px 17px/49px 63px;
+    }
+    main {
+      position: relative;
+      width: min(100%, 460px);
+      border-radius: 23px;
+      overflow: hidden;
+      background: #fff9ea;
+      box-shadow: 0 20px 65px #001c1c70;
+    }
+    main:after {
+      content: "";
+      display: block;
+      height: 9px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #c13239 0 10px,
+        #fff6df 10px 18px,
+        #236050 18px 28px,
+        #fff6df 28px 36px
+      );
+    }
+    header,
+    footer,
+    .row,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      padding: 19px 6% 14px;
+      color: #a32b30;
+    }
+    header,
+    small {
+      font: bold 11px system-ui;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    section {
+      padding: 0 6%;
+    }
+    h1 {
+      font:
+        normal clamp(28px, 7.5vw, 38px)/1.08 Georgia,
+        serif;
+      letter-spacing: -1px;
+      margin: 18px auto;
+      text-wrap: balance;
+      outline: none;
+    }
+    em {
+      color: #b32631;
+    }
+    p {
+      margin: 12px 0 20px;
+      font-size: 15px;
+    }
+    button {
+      font: inherit;
+      font-weight: 650;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 14px;
+      min-height: 44px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    .primary,
+    .second {
+      display: block;
+      width: 100%;
+      padding: 14px 8px;
+      font-size: 17px;
+    }
+    .primary {
+      background: #b52c35;
+      color: white;
+      box-shadow: 0 4px #8a2026;
+    }
+    .second {
+      margin-top: 12px;
+      border: 1px solid #d6c6a9;
+    }
+    footer {
+      padding: 12px 6%;
+      min-height: 68px;
+      font-size: 13px;
+    }
+    footer > * {
+      width: 33%;
+    }
+    footer button {
+      text-align: left;
+      padding: 0;
+    }
+    footer span:last-child {
+      text-align: right;
+    }
+    i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 8px;
+      background: #dfd2b7;
+      margin: 3px;
+    }
+    i.on {
+      background: #b62c34;
+      width: 19px;
+    }
+    #scene {
+      display: block;
+      width: 100%;
+    }
+
+    #hint {
+      min-height: 104px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      background: #f7efd9;
+      border: 1px dashed #cfad6c;
+      border-radius: 14px;
+      text-wrap: balance;
+    }
+    #hint small {
+      color: #a32b30;
+    }
+    #hint span {
+      font:
+        18px/1.3 Georgia,
+        serif;
+    }
+    #later.ready {
+      background: #195749;
+      color: white;
+      border-color: #195749;
+    }
+    #go {
+      background: #a51f33;
+    }
+    @media (max-width: 360px) {
+      #hint {
+        min-height: 126px;
+      }
+    }
+
+    .row {
+      background: white;
+      border: 1px solid #e1d7be;
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 9px;
+      box-shadow: 0 2px #e9ddc5;
+    }
+    .drag {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      gap: 9px;
+      font-size: 15px;
+      min-height: 50px;
+    }
+    .drag b {
+      background: #e7eee2;
+      border-radius: 50%;
+      min-width: 30px;
+      line-height: 30px;
+      text-align: center;
+    }
+    .row button,
+    .line button {
+      width: 42px;
+      font-size: 21px;
+    }
+    .moving {
+      position: relative;
+      z-index: 2;
+      background: #ffedca;
+    }
+    #items {
+      margin-bottom: 22px;
+    }
+    #dial {
+      width: min(100%, 256px);
+      touch-action: none;
+      cursor: grab;
+      display: block;
+      margin: auto;
+    }
+    .line {
+      margin: 8px auto 20px;
+      max-width: 310px;
+    }
+    .line button {
+      border: 1px solid #d6c6a9;
+    }
+    output {
+      font: bold 28px Georgia;
+      color: #ae2531;
+    }
+    #boxes {
+      display: flex;
+      margin: 32px 0 12px;
+    }
+    #boxes button {
+      width: 33.33%;
+      padding: 3px;
+    }
+    #boxes svg {
+      width: 100%;
+    }
+    article {
+      text-align: left;
+      font: 19px/1.48 Georgia;
+      white-space: pre-line;
+      margin: 22px 0;
+    }
+    aside {
+      padding: 14px;
+      border: 1px dashed #bda675;
+      border-radius: 12px;
+      margin: 14px 0;
+      background: #f6efd9;
+    }
+    ol {
+      text-align: left;
+      margin: 10px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      section {
+        animation: appear 0.4s ease-out;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      #boxes button:hover {
+        transform: translateY(-6px);
+      }
+    }
+
+    body {
+      background: linear-gradient(#123650, #40738a);
+      isolation: isolate;
+    }
+    #alps {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 85vh;
+      z-index: -2;
+      pointer-events: none;
+    }
+    body:before {
+      z-index: -1;
+    }
+    #later.ready {
+      background: #14705d;
+      font-size: 25px;
+      box-shadow: 0 4px #0a4538;
+    }
+    #later.ready:after {
+      content: "  ♥";
+    }
+    article {
+      font:
+        17px/1.85 "PingFang HK",
+        "Noto Sans CJK HK",
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #signature {
+      display: block;
+      text-align: right;
+      font: italic 22px Georgia;
+      margin: 20px 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body:before {
+        animation: fall 17s linear infinite;
+      }
+      @keyframes fall {
+        to {
+          background-position:
+            81px 186px,
+            -26px 143px;
+        }
+      }
+      #skiers {
+        animation: slide 4s ease-in-out infinite alternate;
+      }
+      @keyframes slide {
+        from {
+          transform: translate(-12px, -2px);
+        }
+        to {
+          transform: translate(13px, 3px);
+        }
+      }
+      #nap { 
+        animation: nap 3s ease-in-out infinite alternate;
+      }
+      @keyframes nap {
+        to {
+          transform: translateY(3px);
+        }
+      }
+    }
+    @media (max-width: 355px) {
+      header {
+        letter-spacing: 1px;
+        font-size: 10px;
+      }
+    }
+  </style>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#396782" />
+        <stop offset="1" stop-color="#ffd4bd" />
+      </linearGradient>
+      <g id="mountains">
+        <path
+          fill="#93b6cc"
+          d="M0 145L79 31 131 85 197 52 249 110 344 6 460 125V230H0Z"
+        />
+        <path
+          fill="#edf7fc"
+          d="M26 108L79 31 131 85 93 65 86 81 71 60ZM131 85L197 52 230 89 188 72 177 82 173 71ZM249 110L344 6 438 102 368 57 361 77 334 42 324 68 315 59Z"
+        />
+        <path
+          fill="#6c97b5"
+          d="M0 87L80 129 162 96 252 148 378 94 460 139V220H0Z"
+        />
+      </g>
+      <g id="pine">
+        <path
+          fill="#20485b"
+          d="M0 0L-16 40H-9L-25 68H-14L-33 100H33L14 68H25L9 40H16Z"
+        />
+        <path
+          fill="#edf7fc"
+          d="M0 0L-14 34 -3 28 5 34 8 27 14 34ZM-9 40L-21 62 -6 54 0 61 8 55 21 62 10 40 2 48Z"
+        />
+      </g>
+      <g id="sloth">
+        <ellipse rx="48" ry="43" fill="#654036" />
+        <ellipse rx="44" ry="39" fill="#ad7753" />
+        <path fill="#ffebc9" d="M0-19C-47-42-60 24 0 34C60 24 47-42 0-19" />
+        <g fill="#714838">
+          <ellipse
+            cx="-21"
+            cy="3"
+            rx="17"
+            ry="10"
+            transform="rotate(-31 -21 3)"
+          />
+          <ellipse cx="21" cy="3" rx="17" ry="10" transform="rotate(31 21 3)" />
+        </g>
+        <g
+          fill="none"
+          stroke="#291f25"
+          stroke-width="3.4"
+          stroke-linecap="round"
+        >
+          <path d="M-26 0q6 7 12 0M14 0q6 7 12 0M-8 16q8 9 16 0" />
+        </g>
+        <ellipse cy="9" rx="6" ry="4" fill="#392625" />
+        <g fill="#ec8c7f">
+          <ellipse cx="-25" cy="15" rx="6" ry="3" />
+          <ellipse cx="25" cy="15" rx="6" ry="3" />
+        </g>
+        <path fill="currentColor" d="M-43-18Q-36-66 5-62Q39-59 43-18Z" />
+        <path
+          stroke="#ffffff55"
+          stroke-width="4"
+          fill="none"
+          d="M-21-29Q-21-49-7-58M0-29V-59M21-29Q21-49 7-58"
+        />
+        <rect x="-46" y="-33" width="92" height="15" rx="7" fill="#fff4dc" />
+        <circle cy="-64" r="11" fill="#fff4dc" />
+      </g>
+      <g id="skier" stroke-linecap="round">
+        <path
+          stroke="#523638"
+          stroke-width="13"
+          d="M-14 53L-20 79M13 53L17 79"
+        />
+        <path
+          stroke="currentColor"
+          fill="none"
+          stroke-width="6"
+          d="M-58 80H31Q44 80 49 73M-32 89H58Q69 89 74 81"
+        />
+        <path
+          stroke="#405468"
+          stroke-width="3"
+          d="M-45 39L-70 76M46 41L31 79"
+        />
+        <path
+          stroke="currentColor"
+          stroke-width="18"
+          fill="none"
+          d="M-45 39L-22 51H22L46 39"
+        />
+        <circle cx="-46" cy="38" r="10" fill="#6d4233" />
+        <circle cx="46" cy="38" r="10" fill="#6d4233" />
+        <rect
+          x="-30"
+          y="12"
+          width="60"
+          height="56"
+          rx="17"
+          fill="currentColor"
+        />
+        <path stroke="#fff5dd" stroke-width="4" d="M0 37V66" />
+        <use href="#sloth" />
+        <path
+          stroke="#f2b856"
+          stroke-width="10"
+          fill="none"
+          d="M-29 29Q0 44 29 29"
+        />
+      </g>
+    </defs>
+  </svg>
+  <svg
+    id="alps"
+    viewBox="0 0 460 250"
+    preserveAspectRatio="none"
+    opacity=".37"
+    aria-hidden="true"
+  >
+    <use href="#mountains" y="36" />
+    <use href="#pine" transform="translate(26 113) scale(1.5)" />
+    <use href="#pine" x="65" y="163" />
+    <use href="#pine" transform="translate(425 105) scale(1.6)" />
+  </svg>
+  <main>
+    <header>
+      <span>✦ &nbsp; Sloth Ski Club</span><span>24 December 2026</span>
+    </header>
+    <svg
+      id="scene"
+      viewBox="0 0 460 242"
+      role="img"
+      aria-label="Two little sloths skiing together in the snow"
+    >
+      <path fill="url(#sky)" d="M0 0H460V242H0Z" />
+      <circle fill="#ffebbc" cx="121" cy="44" r="26" />
+      <use href="#mountains" y="19" />
+      <g stroke="#264556" stroke-width="2">
+        <path d="M0 9L460 92M55 19V36M386 79V96" />
+        <rect x="39" y="35" width="32" height="23" rx="6" fill="#bd3641" />
+        <rect x="370" y="94" width="32" height="23" rx="6" fill="#bd3641" />
+        <path
+          stroke="#fbe1ad"
+          stroke-width="8"
+          stroke-dasharray="10 3"
+          d="M43 44H67M374 103H398"
+        />
+      </g>
+      <use href="#pine" transform="translate(23 63) scale(1.2)" />
+      <use href="#pine" x="68" y="94" />
+      <use href="#pine" transform="translate(445 62) scale(1.4)" />
+      <path fill="#e8f5fa" d="M0 149Q120 126 250 161T460 141V242H0Z" />
+      <path fill="#fff9ea" d="M0 181Q141 163 315 196T460 178V242H0Z" />
+      <g id="snow" fill="white" />
+      <g id="skiers">
+        <ellipse cx="213" cy="208" rx="145" ry="10" fill="#c8e1ea" />
+        <use
+          href="#skier"
+          color="#c62e42"
+          transform="translate(165 118) rotate(-8)"
+        />
+        <use
+          href="#skier"
+          color="#12685f"
+          transform="translate(277 119) rotate(7)"
+        />
+        <path
+          fill="#c62942"
+          d="M222 66C186 42 217 32 222 45C229 31 257 43 222 66"
+        />
+      </g>
+    </svg>
+    <section>
+      <h1 tabindex="-1">
+        BB, are you ready for our <em>Christmas trip?</em> ❤️
+      </h1>
+      <div id="hint" aria-live="polite" aria-atomic="true">
+        <small>✦ A little invitation ✦</small
+        ><span
+          >Our third Christmas together, BB. Still my favourite person to share
+          a chairlift with. ❤️</span
+        >
+      </div>
+      <button class="primary" id="go" onclick="show(1)">
+        ❤️ Yes, I am ready!
+      </button>
+      <button class="second" id="later">Not yet…</button>
+    </section>
+    <section hidden>
+      <h1 tabindex="-1">How should we spend <em>Christmas Eve?</em></h1>
+
+      <div id="items"></div>
+      <button class="primary" onclick="show(2)">That is our plan ♥</button>
+    </section>
+    <section hidden>
+      <h1 tabindex="-1">
+        What time would you like to wake up <em>tomorrow?</em>
+      </h1>
+
+      <svg
+        id="dial"
+        viewBox="-130 -130 260 260"
+        role="slider"
+        tabindex="0"
+        aria-label="Wake-up time in 15 minute intervals"
+        aria-valuemin="0"
+        aria-valuemax="1425"
+      >
+        <circle r="125" fill="#19493e" />
+        <circle r="119" fill="#fffaf0" stroke="#d6aa5c" stroke-width="2" />
+        <g transform="translate(23 -57) scale(.73)" aria-hidden="true"><g id="nap">
+          <use
+            href="#sloth"
+            color="#bc3141"
+            transform="translate(0 42) scale(.55) rotate(9)"
+          />
+          <text x="24" y="26" font-size="13" fill="#396782" font-weight="bold">
+            z
+          </text>
+          <text x="33" y="17" font-size="17" fill="#396782" font-weight="bold">
+            Z
+          </text>
+        </g>
+        </g><g id="ticks"></g>
+        <path
+          id="hour"
+          stroke="#16463c"
+          stroke-width="8"
+          stroke-linecap="round"
+          d="M0 0V-54"
+        />
+        <path
+          id="minute"
+          stroke="#bc3035"
+          stroke-width="5"
+          stroke-linecap="round"
+          d="M0 0V-75"
+        />
+        <circle r="6" fill="#c69341" />
+        <circle
+          id="dot"
+          cy="-111"
+          r="10"
+          fill="#e7b54e"
+          stroke="white"
+          stroke-width="2"
+        />
+      </svg>
+      <div class="line">
+        <button aria-label="15 minutes earlier" onclick="setTime(time - 15)">
+          −</button
+        ><output></output
+        ><button
+          id="half"
+          aria-label="Toggle AM or PM"
+          style="width: 58px; font-size: 16px"
+          onclick="setTime(time + 720)"
+        ></button
+        ><button aria-label="15 minutes later" onclick="setTime(time + 15)">
+          +
+        </button>
+      </div>
+      <button class="primary" onclick="show(3)">Save our wake-up time</button>
+    </section>
+    <section hidden>
+      <h1 tabindex="-1">Ready to start <em>our night?</em></h1>
+      <p>Pick a present to unwrap your answer.</p>
+      <div id="boxes"></div>
+      <p id="joke" aria-live="polite">One of these has to be a “Yes”…</p>
+      <button class="primary" hidden id="yes" onclick="show(4)">Yes ♥</button>
+    </section>
+    <section hidden>
+      <h1 tabindex="-1">Shu lai BB🦥❤️</h1>
+      <article lang="zh-HK"></article>
+      <span id="signature">Your Shu lai Boi🦥❤️</span>
+      <aside>
+        <small>Our Christmas date</small>
+        <ol></ol>
+        <b id="morning"></b>
+      </aside>
+      <button class="primary" id="share">Share our plan</button>
+      <p id="status" aria-live="polite"></p>
+      <button id="again">Play again ↻</button>
+    </section>
+    <footer>
+      <button id="back">‹ Back</button><span id="steps"></span
+      ><span>For BB ♥</span>
+    </footer>
+  </main>
+  <script>
+    // EDIT YOUR LETTER HERE. Keep the backticks on both sides.
+    const letter = `聽日就係我地第三個一齊過嘅聖誕節❤️
+
+第一年我地係上海，我咪咪眼見到你係度接衫，我好lum，俾嗰刻好吸引到我😘
+
+之後到第二個聖誕節，我地就已經變左兩隻小樹懶去行街街。我好中意BB你行街嗰陣，兩隻眼好bling bling，個人好精靈活潑，行得好快❤️
+
+今年我地兩個越嚟越樹懶，我好中意同你chi ju，要好貼好貼😘
+
+好快就到2027，希望我地可以係新一年越嚟越好。無論係健康，工作，屋企，朋友，旅行，我同你都要繼續努力。
+
+love you bb❤️`;
+    // END OF LETTER
+    const $ = (s) => document.querySelector(s),
+      pages = [...document.querySelectorAll("section")];
+    $("article").textContent = letter;
+    $("#snow").innerHTML = Array.from(
+      { length: 95 },
+      (_, i) =>
+        '<circle cx="' +
+        ((i * 137) % 460) +
+        '" cy="' +
+        ((i * i * 17) % 152) +
+        '" r="' +
+        ((i % 3) + 1) * 0.63 +
+        '"/>',
+    ).join("");
+    let page = 0,
+      count = 0,
+      time = 570;
+    const plan = [
+      "Thai massage",
+      "Dinner & TV",
+      "Open our Christmas presents",
+      "❤️❤️❤️",
+    ];
+    function show(n) {
+      page = n;
+      pages.forEach((s, i) => (s.hidden = i !== n));
+      $("#scene").hidden = n !== 0 && n !== 4;
+      $("#scene").style.display = n === 0 || n === 4 ? "block" : "none";
+      $("#back").style.visibility = n || count ? "visible" : "hidden";
+      $("#steps").innerHTML = pages
+        .map((_, i) => '<i class="' + (i === n ? "on" : "") + '"></i>')
+        .join("");
+      if (n === 4) {
+        $("ol").innerHTML = plan.map((x) => "<li>" + x + "</li>").join("");
+        $("#morning").textContent = "Wake up · " + clockText();
+      }
+      if (n) pages[n].querySelector("h1").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    let advanceTimer, skiAnimation;
+    function stopReveal() {
+      clearTimeout(advanceTimer);
+      skiAnimation?.cancel();
+      skiAnimation = null;
+      const button = $("#later");
+      button.getAnimations().forEach(a => a.cancel());
+      button.classList.remove("ready");
+      button.disabled = $("#go").disabled = false;
+      button.textContent = "No, still not…";
+    }
+    $("#back").onclick = () => {
+      if (page > 0) return show(page - 1);
+      if ($("#later").disabled) return stopReveal();
+      if (count > 0) displayQuestion(count - 1);
+    };
+    // EDIT YOUR THREE SURPRISES HERE
+    const surprises = [
+      [
+        "Christmas Eve",
+        "I have planned a special Christmas Eve for us. Is that a yes?",
+      ],
+      [
+        "Christmas Day",
+        "I have Christmas Day planned, too. How about now, BB?",
+      ],
+      [
+        "One last surprise",
+        "And I have a Christmas present just for you. Now can I get a yes? 🎁",
+      ],
+    ];
+    $("#later").onclick = () => {
+      if (count === surprises.length) {
+        const button = $("#later");
+        button.disabled = $("#go").disabled = true;
+        button.textContent = "Okay, YES!";
+        button.classList.add("ready");
+        const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (motion) {
+          button.animate(
+            [
+              { transform: "scale(1)" },
+              { transform: "scale(1.09)" },
+              { transform: "scale(0.96)" },
+              { transform: "scale(1.06)" },
+            ],
+            { duration: 830, fill: "forwards" },
+          );
+          skiAnimation = $("#skiers").animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(0)", offset: 0.45 },
+              { transform: "translate(380px,40px)" },
+            ],
+            { duration: 1100, delay: 3000, easing: "ease-in" },
+          );
+        }
+        advanceTimer = setTimeout(
+          () => {
+            stopReveal();
+            show(1);
+          },
+          3000 + (motion ? 1120 : 850),
+        );
+        return;
+      }
+      displayQuestion(count + 1);
+    };
+    function displayQuestion(step) {
+      count = step;
+      $("#back").style.visibility = count ? "visible" : "hidden";
+      $("#later").textContent = count === surprises.length ? "No, still not…" : "Not yet…";
+      if (count === 0) {
+        $("#hint").innerHTML = invitation;
+        $("#later").focus({preventScroll:true});
+      } else {
+        const [title, message] = surprises[count - 1];
+        $("#hint small").textContent = "✦ " + title + " ✦";
+        $("#hint span").textContent = message;
+      }
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        $("#hint").animate(
+          [
+            { opacity: 0.3, transform: "translateY(5px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 300 },
+        );
+      }
+    };
+    function render() {
+      const items = $("#items");
+      items.replaceChildren();
+      plan.forEach((name, i) => {
+        let row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML =
+          '<div class="drag"><b>' + (i + 1) + "</b>" + name + "</div>";
+        for (const d of [-1, 1]) {
+          let b = document.createElement("button");
+          b.textContent = d < 0 ? "↑" : "↓";
+          b.setAttribute(
+            "aria-label",
+            "Move " + name + (d < 0 ? " up" : " down"),
+          );
+          b.disabled = !plan[i + d];
+          if (b.disabled) b.style.opacity = 0.18;
+          b.onclick = () => {
+            move(i, i + d);
+            let r = items.children[i + d];
+            (r.querySelectorAll("button")[d < 0 ? 0 : 1].disabled
+              ? r.querySelector("button:enabled")
+              : r.querySelectorAll("button")[d < 0 ? 0 : 1]
+            ).focus();
+          };
+          row.append(b);
+        }
+        items.append(row);
+        let grip = row.firstChild;
+        grip.onpointerdown = (e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          grip.setPointerCapture(e.pointerId);
+          let y = e.clientY,
+            step = row.offsetHeight + 9,
+            j = i;
+          row.classList.add("moving");
+          grip.onpointermove = (a) => {
+            let dy = a.clientY - y;
+            j = Math.min(3, Math.max(0, i + Math.round(dy / step)));
+            [...items.children].forEach(
+              (r, k) =>
+                (r.style.transform =
+                  "translateY(" +
+                  (k === i
+                    ? dy
+                    : k > i && k <= j
+                      ? -step
+                      : k < i && k >= j
+                        ? step
+                        : 0) +
+                  "px)"),
+            );
+          };
+          grip.onpointerup = () => move(i, j);
+          grip.onpointercancel = render;
+        };
+      });
+    }
+    function move(i, j) {
+      plan.splice(j, 0, plan.splice(i, 1)[0]);
+      render();
+    }
+    const dial = $("#dial");
+    for (let i = 1; i <= 12; i++) {
+      const a = (i * Math.PI) / 6;
+      $("#ticks").innerHTML +=
+        '<text x="' +
+        88 * Math.sin(a) +
+        '" y="' +
+        (6 - 88 * Math.cos(a)) +
+        '" text-anchor="middle" fill="#19493e" font-size="18">' +
+        i +
+        "</text>";
+    }
+    function clockText() {
+      return (
+        (Math.floor(time / 60) % 12 || 12) +
+        ":" +
+        String(time % 60).padStart(2, "0") +
+        (time >= 720 ? " PM" : " AM")
+      );
+    }
+    function setTime(t) {
+      time = (t + 1440) % 1440;
+      const label = clockText();
+      $("output").textContent = label.split(" ")[0];
+      $("#half").textContent = label.slice(-2);
+      dial.setAttribute("aria-valuenow", time);
+      dial.setAttribute("aria-valuetext", label);
+      for (let id of ["hour", "minute", "dot"])
+        $("#" + id).setAttribute(
+          "transform",
+          "rotate(" + time * (id === "minute" ? 6 : 0.5) + ")",
+        );
+    }
+    function pick(e) {
+      let r = dial.getBoundingClientRect(),
+        x = e.clientX - r.left - r.width / 2,
+        y = e.clientY - r.top - r.height / 2;
+      if (Math.hypot(x, y) < 18) return;
+      let slot = (Math.round((Math.atan2(x, -y) * 24) / Math.PI) + 48) % 48;
+      setTime(time - (time % 720) + slot * 15);
+    }
+    dial.onpointerdown = (e) => {
+      dial.setPointerCapture(e.pointerId);
+      pick(e);
+    };
+    dial.onpointermove = (e) => {
+      if (dial.hasPointerCapture(e.pointerId)) pick(e);
+    };
+    dial.onkeydown = (e) => {
+      if (e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        setTime(time + (["ArrowUp", "ArrowRight"].includes(e.key) ? 15 : -15));
+      }
+    };
+    function resetGifts() {
+    $("#boxes").replaceChildren();
+    ["#b62c36", "#1a5947", "#c48632"].forEach((color, i) => {
+      let b = document.createElement("button");
+      b.setAttribute("aria-label", "Open gift " + (i + 1));
+      b.innerHTML =
+        '<svg viewBox="0 0 100 110"><path fill="none" stroke="' +
+        color +
+        '" stroke-width="7" d="M50 36C-4 27 31-20 50 36C69-20 104 27 50 36"/><rect x="10" y="39" width="80" height="64" rx="6" fill="' +
+        color +
+        '"/><rect x="4" y="31" width="92" height="21" rx="4" fill="' +
+        color +
+        '"/><path stroke="#ffedbc" stroke-width="14" d="M50 31v72"/><path stroke="#0002" stroke-width="4" d="M10 53h80"/></svg>';
+      b.onclick = () => {
+        [...$("#boxes").children].forEach((box, k) => {
+          box.innerHTML =
+            '<strong style="font:32px Georgia;color:#ae2531">Yes' +
+            ["!", " ♥", "!!"][k] +
+            "</strong>";
+          box.disabled = true;
+        });
+        $("#joke").textContent = "I knew you would pick the right one, BB! 🎁";
+        $("#yes").hidden = false;
+        $("#yes").textContent = [
+          "Yes, I am ready!",
+          "Yes, but kiss me first",
+          "YES, BB!",
+        ][i];
+      };
+      $("#boxes").append(b);
+    });
+    }
+    $("#share").onclick = async () => {
+      let text =
+        "Our Christmas Eve ♥\n" +
+        plan.map((x, i) => i + 1 + ". " + x).join("\n") +
+        "\nWake up at " +
+        clockText();
+      try {
+        if (navigator.share) return await navigator.share({ text });
+        await navigator.clipboard.writeText(text);
+        $("#status").textContent = "Plan copied. Paste it into our chat ♥";
+      } catch (e) {
+        if (e.name !== "AbortError")
+          $("#status").textContent =
+            "Take a screenshot of our plan and send it to me ♥";
+      }
+    };
+    const initialPlan = [...plan], initialTime = time;
+    const invitation = $("#hint").innerHTML, giftPrompt = $("#joke").textContent;
+    function restart() {
+      count = 0;
+      $("#hint").innerHTML = invitation;
+      $("#later").textContent = "Not yet…";
+      $("#later").classList.remove("ready");
+      $("#go").disabled = $("#later").disabled = false;
+      plan.splice(0, plan.length, ...initialPlan);
+      render();
+      setTime(initialTime);
+      resetGifts();
+      $("#joke").textContent = giftPrompt;
+      $("#yes").hidden = true;
+      $("#status").textContent = "";
+      $("ol").replaceChildren();
+      $("#morning").textContent = "";
+      show(0);
+    }
+    $("#again").onclick = () => {
+      restart();
+      pages[0].querySelector("h1").focus({preventScroll:true});
+      window.scrollTo(0,0);
+    };
+    restart();
+  </script>
+</html>
